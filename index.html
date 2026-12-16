@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VISION 2030 전략·성과 관리</title>
+<meta name="description" content="VISION 2030 전략·성과 관리 프로그램을 바탕화면 · 홈 화면 아이콘으로 설치합니다.">
+<meta name="theme-color" content="#004b87">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="VISION 2030">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>
+  /* 설치 페이지 = 아이콘 · 이름만 가진 작은 문. 설치된 아이콘으로 열면(?app=1 또는 앱 창) 곧장 프로그램 주소로 넘어감
+     프로그램 주소가 바뀌면 이 줄만 고쳐서 다시 올리면 됨 */
+  var APP_URL = "https://script.google.com/macros/s/AKfycbzG9_jorPLJsGRFKcJvKP48p7GvPg0ZHQnHy7J1Z8o5_4QnEEVGNKZkw-O4rmWQKMdMvQ/exec";
+  var standalone = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: minimal-ui)").matches || navigator.standalone === true;
+  if (standalone || /[?&]app=1/.test(location.search)) location.replace(APP_URL);
+</script>
+<style>
+  :root { --ink: #0b2a4a; --ink2: #4a5470; --line: #dfe3ec; --bg: #f3f6fa; --brand: #004b87; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; color: var(--ink); background: var(--bg); display: grid; place-items: center; padding: 24px; }
+  main { width: 100%; max-width: 420px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 36px 28px 28px; text-align: center; }
+  .icon { width: 112px; height: 112px; display: block; margin: 0 auto 16px; filter: drop-shadow(0 6px 14px rgba(0, 75, 135, .18)); }
+  h1 { font-size: 21px; margin: 0 0 6px; letter-spacing: -.01em; }
+  p.sub { text-wrap: balance; word-break: keep-all; margin: 0 0 26px; color: var(--ink2); font-size: 14px; line-height: 1.6; }
+  button, a.btn { display: block; width: 100%; border: 0; border-radius: 10px; padding: 15px 16px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; text-decoration: none; }
+  #install { background: var(--brand); color: #fff; }
+  #install[hidden] { display: none; }
+  a.btn.open { margin-top: 10px; background: #fff; color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
+  button:focus-visible, a.btn:focus-visible { outline: 3px solid #9db6f0; outline-offset: 2px; }
+  .how { margin-top: 22px; padding: 14px 16px; background: var(--bg); border-radius: 10px; text-align: left; font-size: 13.5px; line-height: 1.65; color: var(--ink2); }
+  .how[hidden] { display: none; }
+  .how b { color: var(--ink); }
+  .done { margin-top: 18px; font-size: 14px; color: #1d7a46; font-weight: 600; }
+  .done[hidden] { display: none; }
+  footer { margin-top: 22px; font-size: 12px; color: #8a92a6; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icons/icon-192.png" alt="" width="112" height="112">
+  <h1>VISION 2030 전략·성과 관리</h1>
+  <p class="sub">단추를 한 번 누르면 바탕화면 · 시작 메뉴(휴대폰은 홈 화면)에 아이콘이 생깁니다. 다음부터는 아이콘만 누르세요.</p>
+
+  <button id="install" type="button" hidden>아이콘 설치하기</button>
+  <a class="btn open" id="open" href="#">설치 없이 바로 열기</a>
+  <p class="done" id="done" hidden>설치했습니다. 바탕화면 · 시작 메뉴의 VISION 2030 아이콘으로 여세요.</p>
+
+  <div class="how" id="how-ios" hidden><b>아이폰 · 아이패드</b><br>사파리 아래쪽 <b>공유(□↑)</b> → <b>홈 화면에 추가</b> → <b>추가</b>를 누르세요.</div>
+  <div class="how" id="how-other" hidden><b>설치 단추가 안 보이면</b><br>크롬 · 엣지로 이 페이지를 열어 주세요. 주소창 오른쪽의 <b>설치 아이콘(⊕)</b>을 눌러도 됩니다.</div>
+
+  <footer>로그인은 프로그램에서 쓰던 계정 그대로입니다.</footer>
+</main>
+<script>
+  document.getElementById("open").href = APP_URL;
+  var btn = document.getElementById("install"), deferred = null;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e; btn.hidden = false;
+    document.getElementById("how-other").hidden = true;
+  });
+  btn.addEventListener("click", async function () {
+    if (!deferred) return;
+    deferred.prompt();
+    var r = await deferred.userChoice; deferred = null;
+    if (r && r.outcome === "accepted") { btn.hidden = true; document.getElementById("done").hidden = false; }
+  });
+  window.addEventListener("appinstalled", function () { btn.hidden = true; document.getElementById("done").hidden = false; });
+  if (ios) document.getElementById("how-ios").hidden = false;
+  else setTimeout(function () { if (!deferred) document.getElementById("how-other").hidden = false; }, 2500);
+</script>
+</body>
+</html>
